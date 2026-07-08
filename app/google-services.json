@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "741563420559",
+    "firebase_url": "https://waterapp-402d7-default-rtdb.firebaseio.com",
+    "project_id": "waterapp-402d7",
+    "storage_bucket": "waterapp-402d7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:741563420559:android:e2ae90fb28399e34c885fa",
+        "android_client_info": {
+          "package_name": "com.example.nzibani"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAvUZQMEDDjgBo8NOpC6kgh_Jc7QrH-JyE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:741563420559:android:fd4107169740320cc885fa",
+        "android_client_info": {
+          "package_name": "com.example.umoya"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAvUZQMEDDjgBo8NOpC6kgh_Jc7QrH-JyE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
