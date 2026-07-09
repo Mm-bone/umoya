@@ -14,6 +14,7 @@ sealed class Routes(val route: String) {
     object Notifications : Routes("notifications")
     object History : Routes("history")
     object AdminUserManagement : Routes("admin_user_management")
+    object AdminOrderManagement : Routes("admin_order_management")
     object Settings : Routes("settings")
 }
 

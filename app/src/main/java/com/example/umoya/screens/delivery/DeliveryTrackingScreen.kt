@@ -3,6 +3,7 @@ package com.example.umoya.screens.delivery
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocalShipping
@@ -13,16 +14,29 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.umoya.repositories.DarajaRepository
+import com.example.umoya.repositories.DarajaStkRepository
+import com.example.umoya.models.Order
+import com.google.firebase.database.FirebaseDatabase
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeliveryTrackingScreen(navController: NavController) {
     var liters by remember { mutableStateOf("") }
-    var location by remember { mutableStateOf("") }
+    var phoneNumber by remember { mutableStateOf("254") }
+    var locationInput by remember { mutableStateOf("") }
     
+    val coroutineScope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    
+    val pricePerLiter = 5
+    val totalAmount = (liters.toIntOrNull() ?: 0) * pricePerLiter
+
     val deliveries = remember {
         mutableStateListOf(
             DeliveryStatus("ORD-102", "In Transit", "Water Vendor A", 0.65f, "15 mins"),
@@ -32,6 +46,7 @@ fun DeliveryTrackingScreen(navController: NavController) {
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("Water Delivery") },
@@ -64,33 +79,123 @@ fun DeliveryTrackingScreen(navController: NavController) {
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         OutlinedTextField(
+                            value = locationInput,
+                            onValueChange = { locationInput = it },
+                            label = { Text("Delivery Location") },
+                            modifier = Modifier.fillMaxWidth(),
+                            leadingIcon = { Icon(Icons.Default.PinDrop, contentDescription = null) },
+                            placeholder = { Text("Enter your estate/street") }
+                        )
+                        
+                        Spacer(modifier = Modifier.height(8.dp))
+                        
+                        OutlinedTextField(
                             value = liters,
                             onValueChange = { liters = it },
                             label = { Text("Liters Required") },
                             modifier = Modifier.fillMaxWidth(),
                             leadingIcon = { Icon(Icons.Default.WaterDrop, contentDescription = null) }
                         )
+                        
                         Spacer(modifier = Modifier.height(8.dp))
+
                         OutlinedTextField(
-                            value = location,
-                            onValueChange = { location = it },
-                            label = { Text("Delivery Location") },
+                            value = phoneNumber,
+                            onValueChange = { phoneNumber = it },
+                            label = { Text("M-Pesa Phone Number") },
                             modifier = Modifier.fillMaxWidth(),
-                            leadingIcon = { Icon(Icons.Default.PinDrop, contentDescription = null) }
+                            leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null) },
+                            placeholder = { Text("2547XXXXXXXX") }
                         )
+
                         Spacer(modifier = Modifier.height(16.dp))
+                        
+                        // Price calculation section
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f))
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = "Estimated Cost",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                                Text(
+                                    text = "KES $totalAmount",
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "Rate: KES $pricePerLiter per Liter",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
                         Button(
                             onClick = {
-                                if (liters.isNotEmpty() && location.isNotEmpty()) {
-                                    deliveries.add(0, DeliveryStatus("ORD-${(100..999).random()}", "Pending", "Processing...", 0.05f, "Calculating..."))
-                                    liters = ""
-                                    location = ""
+                                if (liters.isNotEmpty() && totalAmount > 0 && phoneNumber.length >= 10 && locationInput.isNotEmpty()) {
+                                    coroutineScope.launch {
+                                        try {
+                                            val token = DarajaRepository.generateToken()
+                                            val response = DarajaStkRepository.pushStk(
+                                                token = token,
+                                                phone = phoneNumber,
+                                                amount = totalAmount.toString()
+                                            )
+                                            
+                                            if (response.responseCode == "0") {
+                                                val orderID = FirebaseDatabase.getInstance().getReference("Orders").push().key ?: ""
+                                                val newOrder = Order(
+                                                    orderID = orderID,
+                                                    customerID = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: "",
+                                                    customerName = "Valued Customer", // You could fetch real name from DB
+                                                    customerPhone = phoneNumber,
+                                                    liters = liters,
+                                                    amount = totalAmount.toString(),
+                                                    status = "Pending",
+                                                    latitude = 0.0, // Maps removed
+                                                    longitude = 0.0,
+                                                    timestamp = System.currentTimeMillis()
+                                                )
+                                                
+                                                FirebaseDatabase.getInstance().getReference("Orders")
+                                                    .child(orderID)
+                                                    .setValue(newOrder)
+
+                                                snackbarHostState.showSnackbar("STK Push Sent. Complete payment to place order.")
+                                                deliveries.add(0, DeliveryStatus(orderID.takeLast(6), "Pending", "Processing...", 0.05f, "Calculating..."))
+                                                liters = ""
+                                                locationInput = ""
+                                            } else {
+                                                snackbarHostState.showSnackbar("Error: ${response.customerMessage}")
+                                            }
+                                        } catch (e: Exception) {
+                                            snackbarHostState.showSnackbar("Payment Failed: ${e.message}")
+                                        }
+                                    }
+                                } else {
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar("Please fill all details correctly")
+                                    }
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                            shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Request Delivery")
+                            Icon(Icons.Default.LocalShipping, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Confirm & Pay KES $totalAmount", fontWeight = FontWeight.Bold)
                         }
                     }
                 }

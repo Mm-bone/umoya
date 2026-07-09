@@ -11,7 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.umoya.navigate.Routes
 import com.example.umoya.viewmodel.AuthViewModel
 import com.google.firebase.auth.FirebaseAuth
@@ -52,4 +54,9 @@ fun SplashScreen(navController: NavController) {
             color = MaterialTheme.colorScheme.primary
         )
     }
+}
+@Preview(showBackground = true)
+@Composable
+fun SplashScreenPreview(){
+    SplashScreen(rememberNavController())
 }

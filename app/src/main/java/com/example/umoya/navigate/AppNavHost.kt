@@ -18,6 +18,7 @@ import com.example.umoya.screens.notifications.NotificationScreen
 import com.example.umoya.screens.history.HistoryScreen
 import com.example.umoya.screens.User.UserDashboardScreen
 import com.example.umoya.screens.admin.AdminUserManagementScreen
+import com.example.umoya.screens.admin.AdminOrderManagementScreen
 import com.example.umoya.screens.settings.SettingsScreen
 
 @Composable
@@ -62,6 +63,9 @@ fun AppNavHost() {
         }
         composable(Routes.AdminUserManagement.route) {
             AdminUserManagementScreen(navController)
+        }
+        composable(Routes.AdminOrderManagement.route) {
+            AdminOrderManagementScreen(navController)
         }
         composable(Routes.Settings.route) {
             SettingsScreen(navController)

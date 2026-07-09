@@ -105,8 +105,8 @@ fun DashboardScreen(navController: NavHostController) {
 
             val adminTasks = listOf(
                 DashboardItem("User Directory", Icons.Default.People, Routes.AdminUserManagement.route),
+                DashboardItem("Order Management", Icons.Default.LocalShipping, Routes.AdminOrderManagement.route),
                 DashboardItem("Meter Control", Icons.Default.SettingsRemote, Routes.MeterMonitoring.route),
-                DashboardItem("Water Logistics", Icons.Default.LocalShipping, Routes.DeliveryTracking.route),
                 DashboardItem("System Logs", Icons.Default.Assessment, Routes.History.route),
                 DashboardItem("Payments", Icons.Default.Payments, Routes.History.route),
                 DashboardItem("Settings", Icons.Default.Settings, Routes.Settings.route)

@@ -13,7 +13,7 @@ import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.firestore.FirebaseFirestore
 
 class AuthViewModel(var navController: NavHostController, var context: Context) {
-    var mAuth = FirebaseAuth.getInstance()
+    val mAuth: FirebaseAuth by lazy { FirebaseAuth.getInstance() }
 
     //register function
     fun signup(fullname: String, email: String, password: String, confirmpassword: String) {
